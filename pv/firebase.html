@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Guía sencilla de Firebase: qué es, para qué sirve, tecnologías compatibles y requisitos para comenzar.">
+  <title>Firebase explicado — Guía para comenzar</title>
+  <link rel="stylesheet" href="css/firebase.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Firebase explicado, inicio">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span>Firebase <span class="brand-light">explicado</span></span>
+    </a>
+    <a class="top-link" href="https://firebase.google.com/docs" target="_blank" rel="noreferrer">
+      Documentación oficial <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> GUÍA RÁPIDA PARA PRINCIPIANTES</p>
+        <h1>Tu aplicación,<br><span>conectada y lista</span></h1>
+        <p class="hero-lead">
+          Firebase ofrece servicios de Google para crear y operar aplicaciones web y móviles:
+          desde iniciar sesión hasta guardar datos y publicar tu sitio.
+        </p>
+        <a class="button button-primary" href="#requisitos">Ver qué necesitas <span aria-hidden="true">↓</span></a>
+      </div>
+
+      <div class="hero-visual" aria-label="Diagrama de una aplicación conectada a Firebase">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="firebase-core"><span>F</span></div>
+        <div class="orbit-label label-web"><span class="label-icon">⌘</span> Tu aplicación</div>
+        <div class="orbit-label label-data"><span class="label-icon">▤</span> Datos</div>
+        <div class="orbit-label label-auth"><span class="label-icon">◇</span> Usuarios</div>
+        <div class="orbit-label label-host"><span class="label-icon">↗</span> Publicación</div>
+      </div>
+    </section>
+
+    <div class="page-content">
+      <section class="intro-section" id="que-es">
+        <div class="section-heading">
+          <p class="eyebrow">01 / CONCEPTO</p>
+          <h2>¿Qué es Firebase?</h2>
+        </div>
+        <div class="intro-copy">
+          <p>
+            Firebase es una <strong>plataforma de desarrollo de aplicaciones de Google</strong>.
+            En lugar de construir y administrar todos los servicios del servidor desde cero,
+            puedes conectar tu aplicación a servicios ya preparados y administrarlos desde la
+            consola de Firebase.
+          </p>
+          <p>
+            No es un lenguaje ni un framework: es un conjunto de herramientas en la nube.
+            Tú desarrollas la interfaz con las tecnologías que prefieras y agregas los SDK de
+            Firebase para usar sus servicios.
+          </p>
+        </div>
+      </section>
+
+      <section class="services-section" id="que-hace">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">02 / HERRAMIENTAS</p>
+            <h2>¿Qué puedes hacer con Firebase?</h2>
+          </div>
+          <p class="section-note">Elige solo los servicios que tu proyecto necesite.</p>
+        </div>
+
+        <div class="service-grid">
+          <article class="service-card">
+            <span class="service-icon icon-blue" aria-hidden="true">◎</span>
+            <h3>Autenticación</h3>
+            <p>Permite crear cuentas e iniciar sesión con correo y contraseña u otros proveedores compatibles.</p>
+            <span class="service-tag">Firebase Authentication</span>
+          </article>
+          <article class="service-card">
+            <span class="service-icon icon-green" aria-hidden="true">▤</span>
+            <h3>Base de datos</h3>
+            <p>Guarda y sincroniza información. Firestore y Realtime Database son opciones con modelos diferentes.</p>
+            <span class="service-tag">Cloud Firestore · Realtime Database</span>
+          </article>
+          <article class="service-card">
+            <span class="service-icon icon-orange" aria-hidden="true">↗</span>
+            <h3>Alojamiento web</h3>
+            <p>Publica sitios y aplicaciones web con HTTPS y una red de distribución de contenido.</p>
+            <span class="service-tag">Firebase Hosting</span>
+          </article>
+          <article class="service-card">
+            <span class="service-icon icon-purple" aria-hidden="true">⌁</span>
+            <h3>Archivos y lógica</h3>
+            <p>Almacena archivos y ejecuta funciones en la nube cuando ocurren eventos o llegan solicitudes.</p>
+            <span class="service-tag">Cloud Storage · Cloud Functions</span>
+          </article>
+          <article class="service-card">
+            <span class="service-icon icon-pink" aria-hidden="true">◉</span>
+            <h3>Notificaciones</h3>
+            <p>Envía mensajes a usuarios de aplicaciones web, Android y Apple mediante configuraciones compatibles.</p>
+            <span class="service-tag">Firebase Cloud Messaging</span>
+          </article>
+          <article class="service-card">
+            <span class="service-icon icon-teal" aria-hidden="true">⌖</span>
+            <h3>Calidad y medición</h3>
+            <p>Consulta métricas de uso, errores y rendimiento con productos que puedes habilitar según el caso.</p>
+            <span class="service-tag">Analytics · Crashlytics · Performance</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="tech-section" id="tecnologias">
+        <div class="section-heading">
+          <p class="eyebrow">03 / COMPATIBILIDAD</p>
+          <h2>¿Qué tecnologías y frameworks usa?</h2>
+          <p class="section-description">
+            Firebase se integra con varios lenguajes y plataformas. No tienes que usar todas:
+            depende de dónde funcione tu aplicación.
+          </p>
+        </div>
+
+        <div class="tech-layout">
+          <div class="tech-list">
+            <article class="tech-row">
+              <span class="tech-number">01</span>
+              <div><h3>Aplicaciones web</h3><p>SDK de Firebase para JavaScript y TypeScript. Puede integrarse en proyectos con React, Angular, Vue y otros frameworks web.</p></div>
+              <span class="tech-pill">Web</span>
+            </article>
+            <article class="tech-row">
+              <span class="tech-number">02</span>
+              <div><h3>Android y Apple</h3><p>SDK nativos para Android (Kotlin o Java) y plataformas Apple (Swift u Objective-C).</p></div>
+              <span class="tech-pill">Móvil</span>
+            </article>
+            <article class="tech-row">
+              <span class="tech-number">03</span>
+              <div><h3>Multiplataforma</h3><p>Hay guías y SDK para Flutter (Dart), Unity y C++, con diferencias según el producto disponible.</p></div>
+              <span class="tech-pill">Multiplataforma</span>
+            </article>
+            <article class="tech-row">
+              <span class="tech-number">04</span>
+              <div><h3>Servidor y administración</h3><p>Firebase Admin SDK ofrece herramientas para entornos de servidor, como Node.js, Java, Python y Go.</p></div>
+              <span class="tech-pill">Backend</span>
+            </article>
+          </div>
+
+          <aside class="tech-aside">
+            <span class="aside-icon" aria-hidden="true">i</span>
+            <h3>Una aclaración útil</h3>
+            <p>
+              React, Vue y Angular construyen la interfaz. Firebase proporciona servicios
+              backend que esa interfaz puede utilizar. <strong>Firebase no reemplaza tu framework.</strong>
+            </p>
+            <a href="https://firebase.google.com/docs" target="_blank" rel="noreferrer">
+              Revisar compatibilidad por producto <span aria-hidden="true">↗</span>
+            </a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="requirements-section" id="requisitos">
+        <div class="section-heading">
+          <p class="eyebrow">04 / PREPARACIÓN</p>
+          <h2>¿Qué necesitas para que funcione?</h2>
+          <p class="section-description">Lo básico es sencillo; algunos servicios requieren configuración adicional.</p>
+        </div>
+
+        <div class="requirements-grid">
+          <article class="requirements-card">
+            <h3><span class="check-mark">✓</span> Imprescindible</h3>
+            <ul>
+              <li>Una cuenta de Google con acceso a Firebase Console.</li>
+              <li>Un proyecto de Firebase y una app registrada (web, Android, Apple, etc.).</li>
+              <li>Agregar el SDK correspondiente e inicializarlo con la configuración del proyecto.</li>
+              <li>Conexión a Internet para comunicarse con los servicios de Firebase.</li>
+              <li>Configurar reglas de seguridad para bases de datos y archivos antes de usarlos.</li>
+            </ul>
+          </article>
+          <article class="requirements-card requirements-optional">
+            <h3><span class="plus-mark">+</span> Según tu proyecto</h3>
+            <ul>
+              <li>Node.js y npm si instalarás el SDK web con npm, usarás herramientas de compilación o instalarás Firebase CLI.</li>
+              <li>Firebase CLI para inicializar ciertos servicios y desplegar desde la terminal.</li>
+              <li>Habilitar Authentication y configurar los proveedores de acceso que necesites.</li>
+              <li>Revisar el plan y la facturación: los límites y costos dependen del servicio y del uso.</li>
+              <li>Para producción, probar reglas, restringir permisos y proteger las credenciales del servidor.</li>
+            </ul>
+          </article>
+        </div>
+        <p class="security-note">
+          <strong>Seguridad:</strong> la configuración del SDK web identifica tu proyecto, pero no sustituye
+          las reglas de seguridad. Nunca pongas claves privadas del servidor (por ejemplo, una cuenta de
+          servicio) dentro del código que se ejecuta en el navegador.
+        </p>
+      </section>
+
+      <section class="steps-section" id="primeros-pasos">
+        <div class="section-heading">
+          <p class="eyebrow">05 / PRIMEROS PASOS</p>
+          <h2>Un camino sencillo para comenzar</h2>
+        </div>
+        <ol class="steps-list">
+          <li><span>1</span><div><h3>Crea un proyecto</h3><p>Entra a Firebase Console con tu cuenta de Google y crea o selecciona un proyecto.</p></div></li>
+          <li><span>2</span><div><h3>Registra tu aplicación</h3><p>Elige la plataforma. Para web, Firebase te mostrará la configuración y las instrucciones del SDK.</p></div></li>
+          <li><span>3</span><div><h3>Activa un servicio</h3><p>Por ejemplo, configura Authentication o crea una base de datos si tu aplicación la necesita.</p></div></li>
+          <li><span>4</span><div><h3>Configura y prueba la seguridad</h3><p>Define reglas de acceso apropiadas; no dejes datos sensibles accesibles públicamente.</p></div></li>
+          <li><span>5</span><div><h3>Publica cuando esté listo</h3><p>Usa el flujo de despliegue recomendado para el servicio que elegiste y verifica sus límites.</p></div></li>
+        </ol>
+        <a class="button button-dark" href="https://console.firebase.google.com/" target="_blank" rel="noreferrer">
+          Abrir Firebase Console <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section class="summary-banner">
+        <span class="summary-mark" aria-hidden="true">F</span>
+        <div>
+          <p class="eyebrow">EN RESUMEN</p>
+          <h2>Firebase te ahorra construir algunos servicios backend.</h2>
+          <p>Elige los productos que necesitas, integra sus SDK y configura bien la seguridad y la facturación.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Guía educativa independiente</span>
+    <span>Consulta siempre la documentación oficial para detalles y cambios recientes.</span>
+  </footer>
+</body>
+</html>
