@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Sistema de turnos | Atención escolar</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #f5f7fb;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            --muted: #68748a;
+            --line: #e7ebf2;
+            --blue: #315de8;
+            --green: #17865b;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; min-width: 320px; }
+        button, input, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        .hero {
+            padding: 38px max(24px, calc((100% - 1120px) / 2)) 34px;
+            color: white;
+            background: linear-gradient(120deg, #193c9d, #4169ef 62%, #7795ff);
+        }
+        .hero-top, .section-heading, .toolbar, .student-row, .sync-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .eyebrow { margin: 0 0 8px; opacity: .78; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -.04em; }
+        .hero-copy { margin: 8px 0 0; color: #e2e9ff; }
+        .connection {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 13px;
+            border: 1px solid #ffffff44;
+            border-radius: 999px;
+            background: #ffffff18;
+            font-size: .85rem;
+            white-space: nowrap;
+        }
+        .connection-dot { width: 9px; height: 9px; border-radius: 50%; background: #ffd166; }
+        .connection.online .connection-dot { background: #68e4a6; }
+        .connection.error .connection-dot { background: #ff8e8e; }
+
+        main { width: min(1120px, calc(100% - 40px)); margin: 28px auto 64px; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+        .stat, .panel {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 8px 26px #1c2a4910;
+        }
+        .stat { padding: 18px 20px; }
+        .stat-label { color: var(--muted); font-size: .88rem; }
+        .stat-value { display: block; margin-top: 6px; font-size: 1.8rem; font-weight: 750; letter-spacing: -.04em; }
+        .content-grid { display: grid; grid-template-columns: minmax(280px, .82fr) minmax(0, 1.6fr); gap: 20px; align-items: start; }
+        .left-column { display: grid; gap: 20px; }
+        .panel { padding: 22px; }
+        h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.02em; }
+        .panel-description { margin: 7px 0 18px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+        .input-row { display: flex; gap: 9px; }
+        input, textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid #dce2ed;
+            border-radius: 10px;
+            outline: none;
+            background: #fff;
+            color: inherit;
+        }
+        input:focus, textarea:focus { border-color: #7290ff; box-shadow: 0 0 0 3px #315de81c; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-weight: 650;
+            transition: transform .15s, filter .15s;
+        }
+        .btn:hover { filter: brightness(.96); transform: translateY(-1px); }
+        .btn:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+        .btn-primary { color: white; background: var(--blue); }
+        .btn-green { color: white; background: var(--green); }
+        .btn-light { color: #38455e; background: #eef1f7; }
+        .btn-danger { color: #a22e3c; background: #fff0f1; }
+        .scanner-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+        #reader { overflow: hidden; width: 100%; margin-top: 14px; border-radius: 12px; }
+        #reader:empty { display: none; }
+        #reader video { border-radius: 12px; }
+        .message { margin: 14px 0 0; color: #42516a; font-size: .88rem; line-height: 1.45; }
+        .message.error { color: #b42332; }
+        .section-heading { margin-bottom: 17px; }
+        .search { max-width: 260px; }
+        .student-list { display: grid; gap: 10px; }
+        .student-row { padding: 13px; border: 1px solid var(--line); border-radius: 12px; }
+        .student-name { overflow-wrap: anywhere; font-weight: 650; }
+        .student-meta { display: flex; align-items: center; gap: 9px; margin-top: 5px; }
+        .badge { padding: 4px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+        .badge.pending { color: #92610a; background: #fff4d8; }
+        .badge.attended { color: #14724e; background: #e3f7ed; }
+        .row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+        .row-actions .btn { padding: 8px 10px; font-size: .82rem; }
+        .empty { padding: 34px 16px; color: var(--muted); text-align: center; }
+        .empty strong { display: block; margin-bottom: 5px; color: #38455e; }
+        .firebase-panel { margin-top: 20px; }
+        .firebase-form { display: grid; gap: 12px; margin-top: 16px; }
+        textarea { min-height: 128px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; }
+        .help { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.55; }
+        .help a { color: #315de8; }
+        .warning { padding: 12px 14px; border-radius: 10px; color: #76500a; background: #fff7df; font-size: .83rem; line-height: 1.5; }
+        .rules { overflow-x: auto; margin: -4px 0 0; padding: 13px; border-radius: 10px; color: #e7edff; background: #202b43; font-size: .8rem; }
+        .modal-backdrop { position: fixed; z-index: 3; inset: 0; display: grid; place-items: center; padding: 20px; background: #101a2d99; }
+        .qr-modal { width: min(360px, 100%); padding: 25px; border-radius: 18px; background: white; text-align: center; box-shadow: 0 22px 70px #0003; }
+        .qr-modal h2 { margin-bottom: 8px; }
+        .qr-modal p { margin: 0 0 14px; color: var(--muted); }
+        #codigoQR { display: grid; place-items: center; min-height: 210px; padding: 15px; }
+        #codigoQR img, #codigoQR canvas { max-width: 100%; }
+        .qr-modal .btn { width: 100%; margin-top: 12px; }
+        @media (max-width: 760px) {
+            .hero { padding: 28px 20px; }
+            .hero-top { align-items: flex-start; flex-direction: column; }
+            main { width: min(100% - 28px, 560px); margin-top: 18px; }
+            .content-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+            .stats { gap: 8px; }
+            .stat { padding: 13px 11px; }
+            .stat-label { font-size: .75rem; }
+            .stat-value { font-size: 1.45rem; }
+            .panel { padding: 17px; }
+            .input-row { align-items: stretch; flex-direction: column; }
+            .section-heading { align-items: flex-start; flex-direction: column; }
+            .search { max-width: none; }
+            .student-row { align-items: flex-start; flex-direction: column; }
+            .row-actions { justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="hero">
+            <div class="hero-top">
+                <div>
+                    <p class="eyebrow">Atención escolar</p>
+                    <h1>Sistema de turnos</h1>
+                    <p class="hero-copy">Organiza la fila y atiende a cada alumno en orden.</p>
+                </div>
+                <div class="connection" :class="syncClass" role="status" aria-live="polite">
+                    <span class="connection-dot"></span>{{syncLabel}}
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="stats" aria-label="Resumen de turnos">
+                <article class="stat"><span class="stat-label">En espera</span><strong class="stat-value">{{pendientes}}</strong></article>
+                <article class="stat"><span class="stat-label">Atendidos</span><strong class="stat-value">{{totalAtendidos}}</strong></article>
+                <article class="stat"><span class="stat-label">Alumnos en total</span><strong class="stat-value">{{alumnos.length}}</strong></article>
+            </section>
+
+            <div class="content-grid">
+                <div class="left-column">
+                    <section class="panel">
+                        <h2>Registrar alumno</h2>
+                        <p class="panel-description">Agrega a una persona a la fila de atención.</p>
+                        <form class="input-row" @submit.prevent="agregarAlumno">
+                            <input v-model.trim="nuevoNombre" aria-label="Nombre del alumno" placeholder="Nombre del alumno" maxlength="100">
+                            <button class="btn btn-primary" type="submit" :disabled="!nuevoNombre || firebaseCargando">Agregar</button>
+                        </form>
+                    </section>
+
+                    <section class="panel">
+                        <h2>Escanear código QR</h2>
+                        <p class="panel-description">Escanea el QR de un alumno para marcarlo como atendido.</p>
+                        <div class="scanner-actions">
+                            <button class="btn btn-primary" type="button" @click="iniciarScanner" :disabled="scannerActivo || firebaseCargando">Activar cámara</button>
+                            <button class="btn btn-light" type="button" @click="detenerScanner" :disabled="!scannerActivo">Detener</button>
+                        </div>
+                        <div id="reader"></div>
+                        <p v-if="mensaje" class="message" :class="{error: mensajeError}" role="status" aria-live="polite">{{mensaje}}</p>
+                    </section>
+                </div>
+
+                <section class="panel">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Fila de atención</h2>
+                            <p class="panel-description" style="margin-bottom:0">Los cambios se reflejan al instante al conectar Firebase.</p>
+                        </div>
+                        <input v-model.trim="buscar" class="search" aria-label="Buscar alumno" placeholder="Buscar alumno">
+                    </div>
+                    <div v-if="alumnosFiltrados.length" class="student-list">
+                        <article v-for="alumno in alumnosFiltrados" :key="alumno.id" class="student-row">
+                            <div>
+                                <div class="student-name">{{alumno.nombre}}</div>
+                                <div class="student-meta">
+                                    <span class="badge" :class="alumno.atendido ? 'attended' : 'pending'">{{alumno.atendido ? 'Atendido' : 'En espera'}}</span>
+                                </div>
+                            </div>
+                            <div class="row-actions">
+                                <button class="btn btn-light" type="button" @click="generarQr(alumno)" :disabled="firebaseCargando">Ver QR</button>
+                                <button v-if="!alumno.atendido" class="btn btn-green" type="button" @click="marcarAtendido(alumno)" :disabled="firebaseCargando">Atender</button>
+                                <button class="btn btn-danger" type="button" @click="eliminarAlumno(alumno)" :disabled="firebaseCargando">Quitar</button>
+                            </div>
+                        </article>
+                    </div>
+                    <div v-else class="empty">
+                        <strong>{{buscar ? 'No se encontraron alumnos' : 'La fila está vacía'}}</strong>
+                        {{buscar ? 'Prueba con otro nombre.' : 'Agrega un alumno para comenzar.'}}
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel firebase-panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Sincronización en tiempo real</h2>
+                        <p class="panel-description" style="margin-bottom:0">Conecta tu proyecto de Firebase para compartir la misma fila entre dispositivos.</p>
+                    </div>
+                    <div class="scanner-actions">
+                        <button class="btn btn-primary" type="button" @click="generarQrPagina">QR para abrir en el celular</button>
+                        <button class="btn btn-light" type="button" @click="mostrarConfiguracion = !mostrarConfiguracion">
+                            {{mostrarConfiguracion ? 'Ocultar configuración' : (firebaseConectado ? 'Cambiar Firebase' : 'Configurar Firebase')}}
+                        </button>
+                    </div>
+                </div>
+                <p v-if="mensajeQrPagina" class="warning" role="status" aria-live="polite">{{mensajeQrPagina}}</p>
+                <p v-if="configFirebaseGuardada" class="help" style="margin: 0 0 14px">
+                    <button class="btn btn-light" type="button" @click="desconectarFirebase">Desconectar y borrar configuración guardada</button>
+                </p>
+                <form v-if="mostrarConfiguracion" class="firebase-form" @submit.prevent="conectarFirebase">
+                    <label for="firebase-config"><strong>Configuración web del proyecto</strong></label>
+                    <textarea id="firebase-config" v-model.trim="firebaseConfigTexto" spellcheck="false" aria-describedby="firebase-config-help"></textarea>
+                    <p id="firebase-config-help" class="help">Ya está puesta la URL de tu base de datos. Completa apiKey, authDomain, projectId y appId con los valores de <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase Console → Configuración del proyecto → Tus apps</a>.</p>
+                    <p class="help">Al conectar, los datos de Firebase sustituyen la lista visible; los datos locales anteriores no se copian automáticamente.</p>
+                    <button class="btn btn-primary" type="submit">Conectar y sincronizar</button>
+                    <p class="help">En Authentication habilita el proveedor <strong>Anónimo</strong>. En Realtime Database → Reglas puedes iniciar con este ejemplo para que solo usuarios autenticados puedan leer y escribir:</p>
+                    <pre class="rules">{
+  "rules": {
+    "sistemaTurnos": {
+      "alumnos": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}</pre>
+                    <div class="warning">Con autenticación anónima, cualquier visitante de esta página puede crear una sesión y acceder a la fila. No guardes datos sensibles. Para información real de alumnos, implementa autenticación identificable y reglas por usuario/rol antes de publicar.</div>
+                </form>
+                <p v-if="firebaseConectado" class="message">La fila se sincroniza desde <code>sistemaTurnos/alumnos</code>.</p>
+            </section>
+        </main>
+
+        <div v-if="alumnoQr || qrPaginaActiva" class="modal-backdrop" @click.self="cerrarQr" @keydown.esc="cerrarQr">
+            <section class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+                <h2 id="qr-title">{{qrPaginaActiva ? 'Abrir sistema desde el celular' : 'Código QR del alumno'}}</h2>
+                <p v-if="qrPaginaActiva">Escanea este código para abrir la página de turnos.</p>
+                <p v-else>{{alumnoQr.nombre}}</p>
+                <div id="codigoQR"></div>
+                <a v-if="qrPaginaActiva" :href="paginaQrUrl" target="_blank" rel="noopener noreferrer">{{paginaQrUrl}}</a>
+                <button class="btn btn-light" type="button" @click="cerrarQr">Cerrar</button>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, nextTick } = Vue;
+        const LOCAL_KEY = 'sistemaTurnosAlumnos';
+        const FIREBASE_KEY = 'sistemaTurnosFirebaseConfig';
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: 'AIzaSyD9iljU3AsyIwvoefxLXfxd-MfdVxLc8bw',
+            authDomain: 'serchtrabalo.firebaseapp.com',
+            databaseURL: 'https://serchtrabalo-default-rtdb.firebaseio.com',
+            projectId: 'serchtrabalo',
+            storageBucket: 'serchtrabalo.firebasestorage.app',
+            messagingSenderId: '900726277845',
+            appId: '1:900726277845:web:981090534bb1974313c45c',
+            measurementId: 'G-CKE0YNRJBN'
+        };
+
+        createApp({
+            data() {
+                return {
+                    alumnos: [],
+                    nuevoNombre: '',
+                    buscar: '',
+                    mensaje: '',
+                    mensajeError: false,
+                    alumnoQr: null,
+                    qrPaginaActiva: false,
+                    paginaQrUrl: '',
+                    mensajeQrPagina: '',
+                    scanner: null,
+                    scannerActivo: false,
+                    firebaseConectado: false,
+                    firebaseCargando: false,
+                    firebaseError: '',
+                    configFirebaseGuardada: false,
+                    mostrarConfiguracion: false,
+                    firebaseConfigTexto: JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2),
+                    databaseRef: null
+                };
+            },
+            computed: {
+                pendientes() {
+                    return this.alumnos.filter(alumno => !alumno.atendido).length;
+                },
+                totalAtendidos() {
+                    return this.alumnos.filter(alumno => alumno.atendido).length;
+                },
+                alumnosFiltrados() {
+                    const termino = this.buscar.toLocaleLowerCase('es');
+                    return [...this.alumnos]
+                        .filter(alumno => alumno.nombre.toLocaleLowerCase('es').includes(termino))
+                        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+                },
+                syncLabel() {
+                    if (this.firebaseError) return 'Error de sincronización';
+                    if (this.firebaseCargando) return 'Conectando…';
+                    return this.firebaseConectado ? 'Sincronizado en tiempo real' : 'Guardado en este dispositivo';
+                },
+                syncClass() {
+                    if (this.firebaseError) return 'error';
+                    return this.firebaseConectado ? 'online' : '';
+                }
+            },
+            mounted() {
+                this.cargarLocal();
+                const guardada = localStorage.getItem(FIREBASE_KEY);
+                if (guardada) {
+                    this.configFirebaseGuardada = true;
+                    try {
+                        const configGuardada = JSON.parse(guardada);
+                        const configInicial = configGuardada.projectId === DEFAULT_FIREBASE_CONFIG.projectId
+                            ? {...DEFAULT_FIREBASE_CONFIG, ...configGuardada}
+                            : DEFAULT_FIREBASE_CONFIG;
+                        this.firebaseConfigTexto = JSON.stringify(configInicial, null, 2);
+                        const tieneCredencialesReales = typeof configInicial.apiKey === 'string'
+                            && configInicial.apiKey.length > 10
+                            && typeof configInicial.appId === 'string'
+                            && configInicial.appId.length > 10;
+                        if (tieneCredencialesReales) this.conectarFirebase();
+                    } catch (error) {
+                        this.firebaseConfigTexto = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+                        this.mostrarMensaje('La configuración guardada no es válida. Revisa los datos de Firebase.', true);
+                        console.error('Error al leer la configuración guardada de Firebase:', error);
+                    }
+                }
+            },
+            beforeUnmount() {
+                if (this.databaseRef) this.databaseRef.off();
+                this.deshabilitarScanner();
+            },
+            methods: {
+                async desconectarFirebase() {
+                    if (this.databaseRef) this.databaseRef.off();
+                    try {
+                        const app = firebase.apps.find(item => item.name === 'sistemaTurnos');
+                        if (app) await app.delete();
+                        localStorage.removeItem(FIREBASE_KEY);
+                        this.databaseRef = null;
+                        this.firebaseConfigTexto = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+                        this.configFirebaseGuardada = false;
+                        this.firebaseConectado = false;
+                        this.firebaseCargando = false;
+                        this.firebaseError = '';
+                        this.cargarLocal();
+                        this.mostrarMensaje('Firebase desconectado. Se muestran los datos locales de este dispositivo.');
+                    } catch (error) {
+                        this.firebaseError = `No se pudo desconectar Firebase: ${error.message}`;
+                        this.mostrarMensaje(this.firebaseError, true);
+                        console.error('Error al desconectar Firebase:', error);
+                    }
+                },
+                mostrarMensaje(texto, error = false) {
+                    this.mensaje = texto;
+                    this.mensajeError = error;
+                },
+                cargarLocal() {
+                    try {
+                        const guardados = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+                        this.alumnos = Array.isArray(guardados) ? guardados.filter(item =>
+                            item && typeof item.id === 'string' && typeof item.nombre === 'string'
+                        ).map(item => ({id: item.id, nombre: item.nombre, atendido: item.atendido === true})) : [];
+                    } catch (error) {
+                        this.mostrarMensaje('No se pudieron leer los datos guardados en este dispositivo.', true);
+                        console.error('Error al cargar los turnos locales:', error);
+                    }
+                },
+                guardarLocal() {
+                    try {
+                        localStorage.setItem(LOCAL_KEY, JSON.stringify(this.alumnos));
+                        this.mostrarMensaje('Cambios guardados en este dispositivo. Conecta Firebase para compartirlos.', false);
+                    } catch (error) {
+                        this.mostrarMensaje('No se pudieron guardar los cambios localmente.', true);
+                        console.error('Error al guardar los turnos locales:', error);
+                    }
+                },
+                async conectarFirebase() {
+                    let config;
+                    try {
+                        config = JSON.parse(this.firebaseConfigTexto);
+                    } catch (error) {
+                        this.firebaseError = 'La configuración de Firebase no es JSON válido.';
+                        this.mostrarMensaje(this.firebaseError, true);
+                        return;
+                    }
+                    if (!config || typeof config !== 'object' || !config.apiKey || !config.databaseURL || !config.projectId || !config.appId) {
+                        this.firebaseError = 'La configuración debe incluir apiKey, databaseURL, projectId y appId.';
+                        this.mostrarMensaje(this.firebaseError, true);
+                        return;
+                    }
+
+                    this.firebaseCargando = true;
+                    this.firebaseError = '';
+                    this.firebaseConectado = false;
+                    if (this.databaseRef) this.databaseRef.off();
+                    try {
+                        const appExistente = firebase.apps.find(item => item.name === 'sistemaTurnos');
+                        if (appExistente) await appExistente.delete();
+                        const app = firebase.initializeApp(config, 'sistemaTurnos');
+                        await app.auth().signInAnonymously();
+                        localStorage.setItem(FIREBASE_KEY, JSON.stringify(config));
+                        this.configFirebaseGuardada = true;
+                        this.databaseRef = app.database().ref('sistemaTurnos/alumnos');
+                        this.databaseRef.on('value', snapshot => {
+                            const datos = snapshot.val() || {};
+                            this.alumnos = Object.entries(datos)
+                                .filter(([, item]) => item && typeof item.nombre === 'string')
+                                .map(([id, item]) => ({id, nombre: item.nombre, atendido: item.atendido === true}));
+                            this.firebaseCargando = false;
+                            this.firebaseConectado = true;
+                            this.firebaseError = '';
+                        }, error => {
+                            this.firebaseCargando = false;
+                            this.firebaseConectado = false;
+                            this.firebaseError = `Firebase no permitió leer la fila: ${error.message}`;
+                            this.mostrarMensaje(this.firebaseError, true);
+                        });
+                    } catch (error) {
+                        this.firebaseCargando = false;
+                        this.firebaseConectado = false;
+                        const detalle = error.code === 'auth/configuration-not-found'
+                            || error.code === 'auth/operation-not-allowed'
+                            ? 'Activa Firebase Authentication y el proveedor Anónimo en la consola del proyecto.'
+                            : error.message;
+                        this.firebaseError = `No se pudo conectar con Firebase: ${detalle}`;
+                        this.mostrarMensaje(this.firebaseError, true);
+                        console.error('Error al conectar Firebase:', error);
+                    }
+                },
+                async guardarAlumno(id, datos) {
+                    if (this.firebaseConectado && this.databaseRef) {
+                        try {
+                            await this.databaseRef.child(id).update(datos);
+                            this.mostrarMensaje('Cambio enviado a Firebase.', false);
+                        } catch (error) {
+                            this.firebaseError = `No se pudo guardar en Firebase: ${error.message}`;
+                            this.mostrarMensaje(this.firebaseError, true);
+                            console.error('Error al guardar en Firebase:', error);
+                        }
+                        return;
+                    }
+                    this.alumnos = this.alumnos.map(alumno => alumno.id === id ? {...alumno, ...datos} : alumno);
+                    this.guardarLocal();
+                },
+                async agregarAlumno() {
+                    const nombre = this.nuevoNombre.trim();
+                    if (!nombre) return;
+                    this.nuevoNombre = '';
+                    if (this.firebaseConectado && this.databaseRef) {
+                        const nuevo = this.databaseRef.push();
+                        try {
+                            await nuevo.set({nombre, atendido: false});
+                            this.mostrarMensaje(`${nombre} se agregó a la fila.`, false);
+                        } catch (error) {
+                            this.nuevoNombre = nombre;
+                            this.firebaseError = `No se pudo agregar al alumno: ${error.message}`;
+                            this.mostrarMensaje(this.firebaseError, true);
+                            console.error('Error al agregar alumno en Firebase:', error);
+                        }
+                        return;
+                    }
+                    const id = window.crypto && window.crypto.randomUUID
+                        ? window.crypto.randomUUID()
+                        : `${Date.now()}-${Math.random()}`;
+                    this.alumnos.push({id, nombre, atendido: false});
+                    this.guardarLocal();
+                },
+                marcarAtendido(alumno) {
+                    return this.guardarAlumno(alumno.id, {atendido: true});
+                },
+                async eliminarAlumno(alumno) {
+                    if (!window.confirm(`¿Quitar a ${alumno.nombre} de la fila?`)) return;
+                    if (this.firebaseConectado && this.databaseRef) {
+                        try {
+                            await this.databaseRef.child(alumno.id).remove();
+                            this.mostrarMensaje(`${alumno.nombre} se quitó de la fila.`, false);
+                        } catch (error) {
+                            this.firebaseError = `No se pudo quitar al alumno: ${error.message}`;
+                            this.mostrarMensaje(this.firebaseError, true);
+                            console.error('Error al quitar alumno de Firebase:', error);
+                        }
+                        return;
+                    }
+                    this.alumnos = this.alumnos.filter(item => item.id !== alumno.id);
+                    this.guardarLocal();
+                },
+                async generarQr(alumno) {
+                    this.qrPaginaActiva = false;
+                    this.alumnoQr = alumno;
+                    await nextTick();
+                    const contenedor = document.getElementById('codigoQR');
+                    if (!contenedor) return;
+                    contenedor.replaceChildren();
+                    new QRCode(contenedor, {text: alumno.id, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M});
+                },
+                async generarQrPagina() {
+                    if (window.location.protocol !== 'https:') {
+                        this.mensajeQrPagina = 'Para que el QR abra la página en tu celular, primero publícala en una dirección HTTPS. Esta pestaña todavía usa un archivo local.';
+                        return;
+                    }
+                    if (!window.QRCode) {
+                        this.mensajeQrPagina = 'No se pudo cargar el generador de QR. Revisa tu conexión a internet e inténtalo de nuevo.';
+                        return;
+                    }
+                    const url = new URL(window.location.href);
+                    url.search = '';
+                    url.hash = '';
+                    this.paginaQrUrl = url.href;
+                    this.mensajeQrPagina = '';
+                    this.alumnoQr = null;
+                    this.qrPaginaActiva = true;
+                    await nextTick();
+                    const contenedor = document.getElementById('codigoQR');
+                    if (!contenedor) return;
+                    contenedor.replaceChildren();
+                    new QRCode(contenedor, {text: this.paginaQrUrl, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M});
+                },
+                cerrarQr() {
+                    this.alumnoQr = null;
+                    this.qrPaginaActiva = false;
+                },
+                async iniciarScanner() {
+                    if (!window.Html5Qrcode) {
+                        this.mostrarMensaje('No se pudo cargar el lector QR. Revisa tu conexión a internet.', true);
+                        return;
+                    }
+                    this.mostrarMensaje('Solicitando acceso a la cámara…');
+                    this.scanner = new Html5Qrcode('reader');
+                    try {
+                        await this.scanner.start(
+                            {facingMode: 'environment'},
+                            {fps: 10, qrbox: {width: 220, height: 220}},
+                            async texto => {
+                                const alumno = this.alumnos.find(item => item.id === texto.trim());
+                                if (!alumno) {
+                                    this.mostrarMensaje('Ese código QR no corresponde a un alumno de esta fila.', true);
+                                    return;
+                                }
+                                if (!alumno.atendido) await this.marcarAtendido(alumno);
+                                this.mostrarMensaje(`${alumno.nombre} marcado como atendido.`);
+                                await this.detenerscanner();
+                            }
+                        );
+                        this.scannerActivo = true;
+                        this.mostrarMensaje('Cámara activa. Enfoca el código QR del alumno.');
+                    } catch (error) {
+                        this.scanner = null;
+                        this.mostrarMensaje(`No se pudo iniciar la cámara: ${error.message || error}. Usa la página por HTTPS o localhost y permite el acceso.`, true);
+                    }
+                },
+                async detenerScanner() {
+                    if (!this.scanner) return;
+                    try {
+                        if (this.scanner.isScanning) await this.scanner.stop();
+                        this.scanner.clear();
+                    } catch (error) {
+                        this.mostrarMensaje(`No se pudo detener correctamente la cámara: ${error.message || error}.`, true);
+                        console.error('Error al detener el lector QR:', error);
+                    } finally {
+                        this.scanner = null;
+                        this.scannerActivo = false;
+                    }
+                },
+                deshabilitarScanner() {
+                    if (this.scanner && this.scanner.isScanning) {
+                        this.scanner.stop().catch(error => console.error('Error al liberar la cámara:', error));
+                    }
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
