@@ -285,7 +285,7 @@
     </div>
 
     <script>
-        const { createApp, nextTick } = Vue;
+        const { createApp, nextTick, markRaw } = Vue;
         const LOCAL_KEY = 'sistemaTurnosAlumnos';
         const FIREBASE_KEY = 'sistemaTurnosFirebaseConfig';
         const DEFAULT_FIREBASE_CONFIG = {
@@ -443,7 +443,7 @@
                         await app.auth().signInAnonymously();
                         localStorage.setItem(FIREBASE_KEY, JSON.stringify(config));
                         this.configFirebaseGuardada = true;
-                        this.databaseRef = app.database().ref('sistemaTurnos/alumnos');
+                        this.databaseRef = markRaw(app.database().ref('sistemaTurnos/alumnos'));
                         this.databaseRef.on('value', snapshot => {
                             const datos = snapshot.val() || {};
                             this.alumnos = Object.entries(datos)
@@ -568,7 +568,7 @@
                         return;
                     }
                     this.mostrarMensaje('Solicitando acceso a la cámara…');
-                    this.scanner = new Html5Qrcode('reader');
+                    this.scanner = markRaw(new Html5Qrcode('reader'));
                     try {
                         await this.scanner.start(
                             {facingMode: 'environment'},
