@@ -348,25 +348,25 @@
             mounted() {
                 this.cargarLocal();
                 const guardada = localStorage.getItem(FIREBASE_KEY);
+                let configInicial = DEFAULT_FIREBASE_CONFIG;
                 if (guardada) {
                     this.configFirebaseGuardada = true;
                     try {
                         const configGuardada = JSON.parse(guardada);
-                        const configInicial = configGuardada.projectId === DEFAULT_FIREBASE_CONFIG.projectId
+                        configInicial = configGuardada.projectId === DEFAULT_FIREBASE_CONFIG.projectId
                             ? {...DEFAULT_FIREBASE_CONFIG, ...configGuardada}
                             : DEFAULT_FIREBASE_CONFIG;
-                        this.firebaseConfigTexto = JSON.stringify(configInicial, null, 2);
-                        const tieneCredencialesReales = typeof configInicial.apiKey === 'string'
-                            && configInicial.apiKey.length > 10
-                            && typeof configInicial.appId === 'string'
-                            && configInicial.appId.length > 10;
-                        if (tieneCredencialesReales) this.conectarFirebase();
                     } catch (error) {
-                        this.firebaseConfigTexto = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
                         this.mostrarMensaje('La configuración guardada no es válida. Revisa los datos de Firebase.', true);
                         console.error('Error al leer la configuración guardada de Firebase:', error);
                     }
                 }
+                this.firebaseConfigTexto = JSON.stringify(configInicial, null, 2);
+                const tieneCredencialesReales = typeof configInicial.apiKey === 'string'
+                    && configInicial.apiKey.length > 10
+                    && typeof configInicial.appId === 'string'
+                    && configInicial.appId.length > 10;
+                if (tieneCredencialesReales) this.conectarFirebase();
             },
             beforeUnmount() {
                 if (this.databaseRef) this.databaseRef.off();
